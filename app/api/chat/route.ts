@@ -77,13 +77,20 @@ export async function POST(req: Request): Promise<Response> {
         item.title &&
         typeof item.title === 'string' &&
         ((typeof item.contentSummary === 'string' && item.contentSummary.trim()) ||
-          (typeof item.content === 'string' && item.content.trim())) &&
-        Array.isArray(item.embedding) &&
-        item.embedding.length > 0 // Ensure embeddings are present
+          (typeof item.content === 'string' && item.content.trim()))
     );
 
     if (validKnowledgeBase.length === 0) {
       return new Response(JSON.stringify({ error: 'Knowledge base is empty or invalid, or embeddings not computed.' }), { status: 500 });
+    }
+
+    if (validKnowledgeBase.some((item) => !Array.isArray(item.embedding) || item.embedding.length === 0)) {
+      return new Response(JSON.stringify({
+        error: 'Knowledge base embeddings are missing or empty. Regenerate the knowledge base embeddings with the configured model.',
+      }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     if (validKnowledgeBase.some((item) =>
