@@ -20,8 +20,6 @@ export async function getEmbedding(text: string): Promise<number[]> {
       throw new Error('OpenAI API key is not configured.');
     }
 
-    console.log('Generating embedding for text:', text);
-
     const response = await openai.embeddings.create({
       model: EMBEDDING_MODEL,
       dimensions: EMBEDDING_DIMENSIONS,
