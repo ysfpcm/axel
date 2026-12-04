@@ -18,6 +18,11 @@ Regenerate the vectors again if you change the embedding model, knowledge base
 content, or the text used to generate embeddings. Equal vector dimensions alone
 do not guarantee that different models are compatible.
 
+The chat skips knowledge-base entries with malformed optional sections, such as
+instructions that are not a list or a bulk setup without a steps list. Correct
+those entries in the knowledge-base JSON to make them searchable again; if no
+valid entries remain, the chat reports a knowledge-base error.
+
 ## Getting Started
 
 First, run the development server:

@@ -28,6 +28,35 @@ interface KnowledgeBaseItem {
   embedding: number[];
 }
 
+function isOptionalStringArray(value: unknown): boolean {
+  return value == null || (Array.isArray(value) && value.every((entry) => typeof entry === 'string'));
+}
+
+function isOptionalRecordArray(value: unknown, fields: string[]): boolean {
+  return value == null || (Array.isArray(value) && value.every((entry) =>
+    entry !== null && typeof entry === 'object' && !Array.isArray(entry) &&
+    fields.every((field) => typeof entry[field] === 'string')
+  ));
+}
+
+function hasValidSections(item: KnowledgeBaseItem): boolean {
+  return (
+    isOptionalStringArray(item.instructions) &&
+    isOptionalStringArray(item.notes) &&
+    isOptionalRecordArray(item.examples, ['title', 'details']) &&
+    isOptionalRecordArray(item.promoTypes, ['type', 'description']) &&
+    isOptionalRecordArray(item.features, ['name', 'description']) &&
+    isOptionalRecordArray(item.promoSettings, ['field', 'description']) &&
+    isOptionalRecordArray(item.examplePromos, ['title', 'details']) &&
+    isOptionalRecordArray(item.relatedTopics, ['title', 'lastUpdated']) &&
+    (item.bulkSetup == null || (
+      typeof item.bulkSetup === 'object' && !Array.isArray(item.bulkSetup) &&
+      typeof item.bulkSetup.overview === 'string' &&
+      Array.isArray(item.bulkSetup.steps) && isOptionalStringArray(item.bulkSetup.steps)
+    ))
+  );
+}
+
 export async function POST(req: Request): Promise<Response> {
   try {
     let body: unknown;
@@ -77,7 +106,8 @@ export async function POST(req: Request): Promise<Response> {
         item.title &&
         typeof item.title === 'string' &&
         ((typeof item.contentSummary === 'string' && item.contentSummary.trim()) ||
-          (typeof item.content === 'string' && item.content.trim()))
+          (typeof item.content === 'string' && item.content.trim())) &&
+        hasValidSections(item)
     );
 
     if (validKnowledgeBase.length === 0) {
