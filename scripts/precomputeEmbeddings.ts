@@ -129,9 +129,6 @@ async function precomputeEmbeddings() {
       throw new Error("OPENAI_API_KEY is not set in the environment variables.");
     }
 
-    // Initialize OpenAI client
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
     // Ensure the knowledge base file exists
     if (!fs.existsSync(knowledgeBasePath)) {
       throw new Error(`Knowledge base file not found: ${knowledgeBasePath}`);
@@ -147,16 +144,28 @@ async function precomputeEmbeddings() {
 
     console.log("Loaded Knowledge Base:", knowledgeBase);
 
-    const updatedKnowledgeBase: KnowledgeItem[] = [];
-
-    for (const item of knowledgeBase) {
+    const preparedEntries = knowledgeBase.map((item, index) => {
       try {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          throw new Error(`Invalid knowledge base item at index ${index}.`);
+        }
         const textForEmbedding = buildEmbeddingText(item);
-        console.log(`Embedding text for "${item.title}":`, textForEmbedding);
-
         if (!textForEmbedding.trim()) {
           throw new Error(`No meaningful content for item: ${item.title}`);
         }
+        return { item, textForEmbedding };
+      } catch (error: any) {
+        console.error(`Error preparing knowledge base item at index ${index}:`, error.message || error);
+        throw error;
+      }
+    });
+
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const updatedKnowledgeBase: KnowledgeItem[] = [];
+
+    for (const { item, textForEmbedding } of preparedEntries) {
+      try {
+        console.log(`Embedding text for "${item.title}":`, textForEmbedding);
 
         const embedding = await getEmbedding(openai, textForEmbedding);
         if (embedding.length !== EMBEDDING_DIMENSIONS) {
