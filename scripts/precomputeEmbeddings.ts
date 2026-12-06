@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
 import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from "../utils/embeddingConfig.js";
+import { isSearchableKnowledgeBaseEntry } from "../utils/knowledgeBaseValidation.js";
 
 // Load environment variables from .env
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
@@ -146,8 +147,8 @@ async function precomputeEmbeddings() {
 
     const preparedEntries = knowledgeBase.map((item, index) => {
       try {
-        if (!item || typeof item !== "object" || Array.isArray(item)) {
-          throw new Error(`Invalid knowledge base item at index ${index}.`);
+        if (!isSearchableKnowledgeBaseEntry(item)) {
+          throw new Error(`Knowledge base item at index ${index} is not searchable. Check its title, content, and optional sections.`);
         }
         const textForEmbedding = buildEmbeddingText(item);
         if (!textForEmbedding.trim()) {
