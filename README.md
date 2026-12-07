@@ -19,12 +19,12 @@ Regenerate the vectors again if you change the embedding model, knowledge base
 content, or the text used to generate embeddings. Equal vector dimensions alone
 do not guarantee that different models are compatible.
 
-The chat skips knowledge-base entries with malformed optional sections, such as
-instructions that are not a list or a bulk setup without a steps list. Correct
-those entries in the knowledge-base JSON to make them searchable again. The
-embedding script validates every entry before making API calls and rejects entries
-the chat cannot search. If no valid entries remain, the chat reports a
-knowledge-base error.
+The chat skips knowledge-base entries with malformed fields, such as non-string
+content or summary, instructions that are not a list, or a bulk setup without
+a steps list. Correct those entries in the knowledge-base JSON to make them
+searchable again. The embedding script validates every entry before making API
+calls and rejects entries the chat cannot search. If no valid entries remain,
+the chat reports a knowledge-base error.
 
 ## Getting Started
 
