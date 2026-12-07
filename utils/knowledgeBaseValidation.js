@@ -13,6 +13,8 @@ function isSearchableKnowledgeBaseEntry(item) {
   return (
     item !== null && typeof item === 'object' && !Array.isArray(item) &&
     typeof item.title === 'string' && !!item.title &&
+    (item.contentSummary == null || typeof item.contentSummary === 'string') &&
+    (item.content == null || typeof item.content === 'string') &&
     ((typeof item.contentSummary === 'string' && !!item.contentSummary.trim()) ||
       (typeof item.content === 'string' && !!item.content.trim())) &&
     isOptionalStringArray(item.instructions) &&
